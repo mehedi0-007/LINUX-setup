@@ -1,3 +1,6 @@
+curl
+dconf-cli
+gnome-terminal
 gnome-tweaks
 gnome-shell-extension-manager
 brightnessctl

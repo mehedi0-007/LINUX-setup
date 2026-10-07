@@ -20,6 +20,12 @@ extensions=(
     "ddcbrightness@lucaso.io"
 )
 
+# Enabled on the reference machine but not bundled; fetched on a best-effort basis.
+remote_extensions=(
+    "lockscreen-studio@pedro.projects"
+    "gnome-ddc-brightness-contrast@leoleguizamon97.github.io"
+)
+
 for ext in "${extensions[@]}"; do
 
     source="$EXT_SOURCE/$ext"
@@ -47,11 +53,67 @@ for ext in "${extensions[@]}"; do
     fi
 done
 
+echo "[Extensions] Installing extensions from extensions.gnome.org..."
+
+shell_major="$(gnome-shell --version | grep -oE '[0-9]+' | head -n1)"
+
+for ext in "${remote_extensions[@]}"; do
+
+    if [[ -d "$EXT_TARGET/$ext" ]]; then
+        echo "[Extensions] Already installed: $ext"
+        continue
+    fi
+
+    bundle="$(mktemp --suffix=.zip)"
+
+    download_path="$(
+        curl -fsSL "https://extensions.gnome.org/extension-info/?uuid=${ext}&shell_version=${shell_major}" |
+        grep -oP '"download_url":\s*"\K[^"]+' || true
+    )"
+
+    if [[ -n "$download_path" ]] &&
+        curl -fsSL "https://extensions.gnome.org${download_path}" -o "$bundle" &&
+        gnome-extensions install --force "$bundle"; then
+        echo "[Extensions] Installed $ext"
+    else
+        echo "[Extensions] WARNING: Could not install $ext; add it from Extension Manager."
+    fi
+
+    rm -f "$bundle"
+
+done
+
 echo "[Extensions] Enabling extensions..."
 
-for ext in "${extensions[@]}"; do
-    gnome-extensions enable "$ext" || true
+# Appends a value to a gsettings string-array key unless it is already there.
+add_to_list() {
+    local key="$1" value="$2" current
+
+    current="$(gsettings get org.gnome.shell "$key")"
+
+    if [[ "$current" == *"'$value'"* ]]; then
+        return
+    fi
+
+    if [[ "$current" == "@as []" || "$current" == "[]" ]]; then
+        gsettings set org.gnome.shell "$key" "['$value']"
+    else
+        gsettings set org.gnome.shell "$key" "${current%]}, '$value']"
+    fi
+}
+
+# The running shell only discovers newly copied extensions at the next login,
+# so `gnome-extensions enable` fails here. Write the enabled list directly.
+for ext in "${extensions[@]}" "${remote_extensions[@]}"; do
+    if [[ -d "$EXT_TARGET/$ext" ]]; then
+        add_to_list enabled-extensions "$ext"
+    fi
 done
+
+# Ubuntu Dock is a Dash-to-Dock fork; running both gives two docks.
+add_to_list disabled-extensions "ubuntu-dock@ubuntu.com"
+
+gsettings set org.gnome.shell disable-user-extensions false
 
 echo "[Extensions] Restoring extension settings..."
 
@@ -63,14 +125,15 @@ declare -A dconf_paths=(
     ["Vitals@CoreCoding.com"]="/org/gnome/shell/extensions/vitals/"
     ["compiz-windows-effect@hermes83.github.com"]="/org/gnome/shell/extensions/com/github/hermes83/compiz-windows-effect/"
     ["ddcbrightness@lucaso.io"]="/org/gnome/shell/extensions/ddcbrightness/"
+    ["lockscreen-studio@pedro.projects"]="/org/gnome/shell/extensions/lockscreen-studio/"
 )
 
-for ext in "${extensions[@]}"; do
+for ext in "${extensions[@]}" "${remote_extensions[@]}"; do
 
     config="$CONFIG_DIR/config/extensions/$ext.dconf"
-    path="${dconf_paths[$ext]}"
+    path="${dconf_paths[$ext]:-}"
 
-    if [[ -f "$config" && -s "$config" ]]; then
+    if [[ -n "$path" && -f "$config" && -s "$config" ]]; then
         echo "[Extensions] Restoring $ext settings"
         dconf load "$path" < "$config"
     fi

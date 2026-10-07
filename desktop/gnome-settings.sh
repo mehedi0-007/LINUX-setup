@@ -15,6 +15,25 @@ gsettings set org.gnome.desktop.wm.preferences focus-mode 'click'
 gsettings set org.gnome.desktop.wm.preferences auto-raise false
 gsettings set org.gnome.mutter center-new-windows true
 
+echo "[GNOME] Applying captured preferences..."
+
+# config/gnome/mutter.dconf is not loaded: its keys are written by Tiling
+# Assistant at runtime and by the display scaling of the reference machine.
+declare -A preference_paths=(
+    ["interface"]="/org/gnome/desktop/interface/"
+    ["nautilus"]="/org/gnome/nautilus/"
+    ["terminal"]="/org/gnome/terminal/"
+    ["preferences"]="/org/gnome/"
+)
+
+for name in interface nautilus terminal preferences; do
+    file="$CONFIG_DIR/config/gnome/$name.dconf"
+
+    if [[ -s "$file" ]]; then
+        dconf load "${preference_paths[$name]}" < "$file"
+    fi
+done
+
 echo "[GNOME] Applying keyboard shortcuts..."
 
 if [[ -f "$CONFIG_DIR/config/gnome/wm-keybindings.dconf" ]]; then

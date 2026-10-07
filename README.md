@@ -73,26 +73,42 @@ sudo apt install -y git
 Using SSH:
 
 ```bash
-git clone git@github.com:USERNAME/linux-machine-config.git
+git clone git@github.com:mehedi0-007/LINUX-setup.git
 ```
 
 Or using HTTPS:
 
 ```bash
-git clone https://github.com/USERNAME/linux-machine-config.git
+git clone https://github.com/mehedi0-007/LINUX-setup.git
 ```
 
 Enter the repository:
 
 ```bash
-cd linux-machine-config
+cd LINUX-setup
 ```
 
+Always clone directly on the Ubuntu machine. Do not copy a checkout made on
+Windows: it loses the icon theme symlinks, executable bits, and files whose
+names differ only by case.
+
 ### 4. Run the installer
+
+Run it as your normal user, from a terminal inside the GNOME session:
 
 ```bash
 ./install.sh
 ```
+
+Options:
+
+```text
+SKIP_APPS=1 ./install.sh            skip the application layer
+ALLOW_UNSUPPORTED=1 ./install.sh    run on an Ubuntu release other than 26.04
+```
+
+When it finishes, log out and back in. GNOME only loads newly installed
+extensions at login.
 
 The installer executes the configuration layers in this order:
 
@@ -106,6 +122,8 @@ Development environment
 Shell configuration
         ↓
 Git configuration
+        ↓
+Applications
 ```
 
 Some changes, especially Docker group membership and shell configuration, may require logging out and back in.
@@ -115,7 +133,14 @@ Some changes, especially Docker group membership and shell configuration, may re
 # Repository Structure
 
 ```text
-linux-machine-config/
+LINUX-setup/
+│
+├── apps/
+│   ├── apt.txt
+│   ├── flatpak.txt
+│   ├── install.sh
+│   ├── snap.txt
+│   └── vendor.txt
 │
 ├── assets/
 │   ├── fonts/
@@ -215,11 +240,21 @@ Auto raise: disabled
 Center new windows: enabled
 ```
 
-Keyboard shortcuts are stored separately under:
+Keyboard shortcuts and captured preferences are stored under:
 
 ```text
 config/gnome/
 ```
+
+`interface.dconf`, `nautilus.dconf`, `terminal.dconf` and `preferences.dconf`
+(dock favourites, notification banners, idle, lock and power timeouts) are
+loaded by `desktop/gnome-settings.sh`. `mutter.dconf` is kept for reference
+only.
+
+Two extensions used on the reference machine are not bundled and are fetched
+from extensions.gnome.org during installation: Lockscreen Studio and GNOME DDC
+Brightness Contrast. If the download fails, install them from Extension
+Manager.
 
 Hardware-specific configuration is intentionally not restored.
 
@@ -295,6 +330,31 @@ docker run --rm hello-world
 ## VS Code
 
 Visual Studio Code is installed from Microsoft's official APT repository.
+
+---
+
+# Applications
+
+The application layer installs the everyday applications of the reference
+machine. Each source has its own list, one entry per line; delete a line to
+skip that application.
+
+```text
+apps/apt.txt        packages from the Ubuntu archive
+apps/vendor.txt     Brave, Chrome, Sublime Text, AnyDesk, Discord, Antigravity, WinBoat
+apps/snap.txt       snaps
+apps/flatpak.txt    Flathub applications
+```
+
+A failed application does not stop the installer. Failures are listed at the
+end, and the layer can be re-run on its own:
+
+```bash
+bash apps/install.sh
+```
+
+Not automated, install manually if needed:
+AB Download Manager, Resources.
 
 ---
 
@@ -436,6 +496,10 @@ development/apt.txt
 New Node requirement
         ↓
 development/node.sh
+
+New application
+        ↓
+apps/apt.txt, apps/snap.txt, apps/flatpak.txt or apps/vendor.txt
 ```
 
 Avoid copying entire system configuration directories unless there is a specific reason to do so.
@@ -458,7 +522,8 @@ for f in \
     development/docker.sh \
     development/vscode.sh \
     shell/install.sh \
-    git/configure.sh
+    git/configure.sh \
+    apps/install.sh
 do
     bash -n "$f" || exit 1
 done
@@ -542,6 +607,7 @@ Currently included:
 * VS Code
 * Bash
 * Git defaults
+* Everyday applications
 
 Currently excluded:
 

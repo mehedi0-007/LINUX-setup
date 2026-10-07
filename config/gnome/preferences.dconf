@@ -1,0 +1,19 @@
+[desktop/notifications]
+show-banners=false
+
+[desktop/screensaver]
+lock-delay=uint32 1800
+lock-enabled=true
+
+[desktop/session]
+idle-delay=uint32 600
+
+[desktop/sound]
+event-sounds=false
+
+[settings-daemon/plugins/power]
+sleep-inactive-ac-timeout=3600
+sleep-inactive-ac-type='nothing'
+
+[shell]
+favorite-apps=['brave-browser.desktop', 'google-chrome.desktop', 'org.gnome.Nautilus.desktop', 'code.desktop', 'com.microsoft.VSCode.desktop', 'antigravity.desktop', 'sublime_text.desktop', 'postman_postman.desktop', 'org.gnome.Terminal.desktop', 'telegram-desktop_telegram-desktop.desktop', 'discord.desktop', 'org.gnome.TextEditor.desktop', 'mpv.desktop', 'vlc.desktop', 'com.abdownloadmanager.desktop', 'org.gnome.tweaks.desktop', 'net.nokyan.Resources.desktop', 'com.github.wwmm.easyeffects.desktop', 'org.qbittorrent.qBittorrent.desktop', 'winboat.desktop', 'anydesk.desktop']

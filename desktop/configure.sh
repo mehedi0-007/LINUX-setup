@@ -66,20 +66,6 @@ if [[ -f "$WALLPAPER" ]]; then
         "file://$WALLPAPER"
 fi
 
-echo "[Desktop] Applying Dash-to-Dock configuration..."
-
-if [[ -f "$CONFIG_DIR/config/dash-to-dock.dconf" ]]; then
-    dconf load /org/gnome/shell/extensions/dash-to-dock/ \
-        < "$CONFIG_DIR/config/dash-to-dock.dconf"
-fi
-
-echo "[Desktop] Applying GNOME configuration..."
-
-if [[ -f "$CONFIG_DIR/config/gnome-settings.dconf" ]]; then
-    echo "GNOME configuration captured from reference machine."
-    echo "Hardware-specific settings will not be blindly restored."
-fi
-
 echo "[Desktop] Installing GNOME extensions..."
 
 "$CONFIG_DIR/desktop/extensions.sh"
@@ -87,9 +73,5 @@ echo "[Desktop] Installing GNOME extensions..."
 echo "[Desktop] Applying GNOME settings..."
 
 "$CONFIG_DIR/desktop/gnome-settings.sh"
-
-echo "[Desktop] Installing GNOME extensions..."
-
-"$CONFIG_DIR/desktop/extensions.sh"
 
 echo "[Desktop] Done."

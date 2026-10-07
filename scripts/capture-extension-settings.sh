@@ -56,7 +56,9 @@ for ext in "${extensions[@]}"; do
 
     output_file="$OUTPUT_DIR/${ext}.dconf"
 
-    dconf dump "$dconf_path" > "$output_file"
+    # Monitor connector names are hardware-specific; leave them out.
+    dconf dump "$dconf_path" |
+        sed '/^preferred-monitor-by-connector=/d' > "$output_file"
 
     echo "Saved: $output_file"
     echo "Lines: $(wc -l < "$output_file")"
