@@ -1,3 +1,2 @@
 com.freerdp.FreeRDP
 io.github.realmazharhussain.GdmSettings
-org.qbittorrent.qBittorrent

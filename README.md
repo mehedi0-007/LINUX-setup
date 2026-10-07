@@ -341,7 +341,7 @@ skip that application.
 
 ```text
 apps/apt.txt        packages from the Ubuntu archive
-apps/vendor.txt     Brave, Chrome, Sublime Text, AnyDesk, Discord, Antigravity, WinBoat
+apps/vendor.txt     Brave, Chrome, Sublime Text, AnyDesk, Antigravity, WinBoat
 apps/snap.txt       snaps
 apps/flatpak.txt    Flathub applications
 ```

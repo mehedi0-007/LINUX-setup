@@ -5,7 +5,6 @@ flatpak
 gnome-software-plugin-flatpak
 libreoffice
 plocate
-postgresql
 ppa-purge
 proxychains4
 stress

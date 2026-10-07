@@ -2,6 +2,5 @@ brave
 chrome
 sublime
 anydesk
-discord
 antigravity
 winboat
