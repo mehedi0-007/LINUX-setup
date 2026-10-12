@@ -42,6 +42,10 @@ if [[ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]]; then
 fi
 
 echo
+echo "[0/6] Configuring XeonBD Ubuntu mirror..."
+bash "$CONFIG_DIR/scripts/use-xeonbd-mirror.sh"
+
+echo
 echo "[1/6] Desktop packages..."
 "$CONFIG_DIR/desktop/install.sh"
 

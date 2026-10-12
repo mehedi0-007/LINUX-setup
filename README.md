@@ -100,6 +100,17 @@ Run it as your normal user, from a terminal inside the GNOME session:
 ./install.sh
 ```
 
+Before installing packages, the installer checks XeonBD's Bangladesh mirror
+for this Ubuntu release and switches the Ubuntu APT archive, updates, and
+security sources in `/etc/apt/sources.list.d/ubuntu.sources` to that mirror.
+It saves the original file under `/var/backups/linux-machine-config/` and
+restores it if `apt update` fails. If XeonBD is unavailable or missing an
+archive, the installer stops before installing anything. Ubuntu's security
+updates can reach a mirror later than Canonical's security server.
+
+This changes Ubuntu APT downloads only. Docker, VS Code, NVM, vendor apps,
+Snap, Flatpak, and GNOME extension downloads still use their own servers.
+
 Options:
 
 ```text
@@ -113,6 +124,8 @@ extensions at login.
 The installer executes the configuration layers in this order:
 
 ```text
+XeonBD Ubuntu APT mirror
+        ↓
 Desktop packages
         ↓
 Desktop configuration
@@ -523,7 +536,8 @@ for f in \
     development/vscode.sh \
     shell/install.sh \
     git/configure.sh \
-    apps/install.sh
+    apps/install.sh \
+    scripts/use-xeonbd-mirror.sh
 do
     bash -n "$f" || exit 1
 done
